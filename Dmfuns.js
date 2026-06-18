@@ -1,6 +1,6 @@
 let get_thumbs_up = true//关闭自动点赞请设置为false
 console.log("[D-mfuns]\n %cD-mfuns v1.5.0%chttps://github.com/YuiGasuki/D-mfuns", "color: white; font-size: 12px; padding: 5px 7px; border-radius: 3px 0px 0px 3px;background-color: #A78BFA;margin-bottom:16px", "font-size: 12px; padding: 5px;border-radius: 0px 3px 3px 0px;background-color: white;")
-
+let videoId = window.location.href.split('p=')[0].match(/(?<=video\/)\d+/)[0]
 function DMgetCookie() {
     //return 'ok' //关闭登录验证
     let DMcookie = decodeURIComponent(document.cookie).split(';');
@@ -13,8 +13,6 @@ function DMgetCookie() {
     }
     return "no";
 }
-
-
 let DmDPlayAddress = [];
 function DMgetVideoUrl() {
     return new Promise(resolve => {
@@ -22,7 +20,7 @@ function DMgetVideoUrl() {
         if (DmDPlayAddress.length != 0) {
             resolve(DmDPlayAddress)
         }
-        fetch(`https://api.mfuns.net/v1/video/getPlayAddress?id=${window.location.href.split('video/')[1]}`, {
+        fetch(`https://api.mfuns.net/v1/video/getPlayAddress?id=${videoId}`, {
             "method": 'GET',
             "headers": {
                 'Authorization': 'RlNiV3AwZWVnOGI2JmlkJjc0NDQwJjQ4NTlmYWYyYTAxNDEwYjk3ZWY0YWEyNjM5ZDVhMDU2'
@@ -67,13 +65,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             sendResponse('no')
         } else {
             const informationData = JSON.parse(document.getElementById("__NUXT_DATA__").innerText);
-            let videoLocationList = informationData[informationData[informationData[informationData[informationData[0][1]].data][1]]['video:' + window.location.href.split('video/')[1]]]
+            let videoLocationList = informationData[informationData[informationData[informationData[informationData[0][1]].data][1]]['video:' + videoId]]
             DMgetVideoUrl().then(result => {
                 const videoInfor = {
                     "title": informationData[videoLocationList.title],
                     "P": informationData[videoLocationList.videos],
                     "videoUrl": result,
-                    "danmaku": `https://api.mfuns.net/v1/danmaku/get_normal?id=${window.location.href.split('video/')[1]}&part=1`,
+                    "danmaku": `https://api.mfuns.net/v1/danmaku/get_normal?id=${videoId}&part=1`,
                     "cover": `https://cdn.mfuns.net${informationData[videoLocationList.cover]}`
                 }
                 sendResponse(videoInfor)
